@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ivan Tech Lab</title>
+    <style>
+        :root { --apple-blue: #0071e3; --apple-gray: #1d1d1f; }
+        body { margin: 0; padding: 0; background: var(--apple-gray); color: white; font-family: -apple-system, sans-serif; overflow-x: hidden; }
+        
+        /* ЧАСТИЦЫ НА ВЕСЬ ЭКРАН */
+        #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        /* ГЛАВНЫЙ КОНТЕНТ */
+        .container { max-width: 900px; margin: 0 auto; padding: 50px 20px; text-align: center; }
+        
+        h1 { font-size: 56px; font-weight: 700; letter-spacing: -2px; margin-bottom: 10px; }
+        .status-pill { display: inline-flex; align-items: center; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; font-size: 12px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+        .dot { height: 8px; width: 8px; background: #32d74b; border-radius: 50%; margin-right: 10px; animation: pulse 2s infinite; }
+
+        /* ТЕРМИНАЛ */
+        .terminal { background: #000; border-radius: 12px; padding: 20px; text-align: left; font-family: monospace; border: 1px solid #333; box-shadow: 0 20px 40px rgba(0,0,0,0.4); margin-bottom: 50px; }
+        .term-line { color: #00ff00; margin-bottom: 5px; opacity: 0; animation: fadeIn 0.5s forwards; }
+
+        /* КНОПКИ */
+        .btn { background: var(--apple-blue); color: white; border: none; padding: 15px 40px; border-radius: 30px; font-size: 18px; font-weight: 600; cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-block; }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0,113,227,0.5); }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles"></canvas>
+
+    <div class="container">
+        <div class="status-pill"><div class="dot"></div> ONLINE: IVAN_OS v2.0</div>
+        <h1>Ivan Tech Lab</h1>
+        <p style="opacity: 0.6; font-size: 20px;">Hardware enthusiast | Obukhiv, UA</p>
+
+        <div class="terminal" id="terminal">
+            </div>
+
+        <div style="margin-top: 50px;">
+            <button class="btn" onclick="celebrate()">СДАТЬ ПРОЕКТ 🎉</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // ТЕРМИНАЛ ЛОГИКА
+        const lines = ["> Initializing i5-9400F...", "> Loading GTX 1650 Super drivers...", "> Connecting to Obukhiv Node...", "> System Ready."];
+        const term = document.getElementById('terminal');
+        lines.forEach((l, i) => {
+            setTimeout(() => {
+                const div = document.createElement('div');
+                div.className = 'term-line';
+                div.innerText = l;
+                term.appendChild(div);
+            }, i * 800);
+        });
+
+        // ЧАСТИЦЫ ЛОГИКА
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let pts = [];
+        function res() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = res; res();
+        for(let i=0; i<80; i++) pts.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, s:Math.random()*2, vx:Math.random()*0.4-0.2, vy:Math.random()*0.4-0.2});
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(255,255,255,0.2)";
+            pts.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x<0 || p.x>canvas.width) p.vx*=-1;
+                if(p.y<0 || p.y>canvas.height) p.vy*=-1;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        function celebrate() { confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } }); }
+    </script>
+</body>
+</html>
